@@ -21,7 +21,7 @@ export function ScrollTracker() {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight <= 0) return;
 
-      const scrollPercentage = Math.round((scrollY / docHeight) * 100);
+      const scrollPercentage = (scrollY / docHeight) * 100;
       const thresholds = [25, 50, 75, 90, 100];
       for (const threshold of thresholds) {
         if (scrollPercentage >= threshold && !trackedDepths.current.has(threshold)) {
@@ -44,42 +44,51 @@ interface TrackSectionProps {
   name: string;
   children: React.ReactNode;
   className?: string;
-  threshold?: number;
 }
 
-export function TrackSection({ id, name, children, className = "", threshold = 0.5 }: TrackSectionProps) {
+export function TrackSection({ id, name, children, className = "" }: TrackSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const startTimeRef = useRef<number>(0);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            startTimeRef.current = Date.now();
-          } else {
-            if (startTimeRef.current > 0) {
-              const dwellTime = Date.now() - startTimeRef.current;
-              if (dwellTime > 1000) trackSectionView(name, dwellTime);
-              startTimeRef.current = 0;
-            }
-          }
-        });
-      },
-      { threshold }
-    );
+    const section = containerRef.current;
+    if (!section) return;
 
-    const currentRef = containerRef.current;
-    if (currentRef) observer.observe(currentRef);
+    let inViewport = false;
+    let visibleSince: number | undefined;
 
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-      if (startTimeRef.current > 0) {
-        const dwellTime = Date.now() - startTimeRef.current;
-        if (dwellTime > 1000) trackSectionView(name, dwellTime);
+    function endView() {
+      if (visibleSince === undefined) return;
+      const dwellTime = Math.round(performance.now() - visibleSince);
+      visibleSince = undefined;
+      if (dwellTime > 1000) trackSectionView(name, dwellTime);
+    }
+
+    function syncVisibility() {
+      if (!inViewport || document.hidden) {
+        endView();
+      } else {
+        visibleSince ??= performance.now();
       }
+    }
+
+    // Observe entry and exit so sections taller than the viewport can still be measured.
+    const observer = new IntersectionObserver(([entry]) => {
+      inViewport = entry.isIntersecting;
+      syncVisibility();
+    });
+    observer.observe(section);
+
+    document.addEventListener("visibilitychange", syncVisibility);
+    window.addEventListener("pagehide", endView);
+    window.addEventListener("pageshow", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+      window.removeEventListener("pagehide", endView);
+      window.removeEventListener("pageshow", syncVisibility);
+      endView();
     };
-  }, [name, threshold]);
+  }, [name]);
 
   return (
     <div id={id} ref={containerRef} className={className}>
