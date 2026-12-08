@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Lora, Source_Sans_3 } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -16,7 +17,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://setuwellness.com"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Setu — A Bridge to Mental Wellness",
     template: "%s | Setu Mental Wellness",
@@ -29,9 +30,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Setu — A Bridge to Mental Wellness",
     description: "Culturally rooted mind care for the Indian diaspora worldwide.",
-    url: "https://setuwellness.com",
+    url: "./",
     siteName: "Setu Mental Wellness",
-    images: [{ url: "/og-image.jpg" }],
+    images: [{ url: "/assets/hero-art.png" }],
     locale: "en_IN",
     type: "website",
   },
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Setu — A Bridge to Mental Wellness",
     description: "Culturally rooted mind care for the Indian diaspora worldwide.",
-    images: ["/og-image.jpg"],
+    images: ["/assets/hero-art.png"],
   },
   robots: {
     index: true,
@@ -54,7 +55,6 @@ export const metadata: Metadata = {
 };
 
 import Navbar from "@/components/Navbar";
-import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ScrollTracker } from "@/components/analytics/AnalyticsTrackers";
 
@@ -76,11 +76,11 @@ export default function RootLayout({
                 "@type": "PsychologicalService",
                 "name": "Setu Mental Wellness",
                 "description": "Culturally sensitive mental wellness care for the Indian diaspora.",
-                "url": "https://setuwellness.com",
-                "logo": "https://setuwellness.com/og-image.jpg",
-                "image": "https://setuwellness.com/og-image.jpg",
+                "url": siteUrl,
+                "logo": `${siteUrl}/assets/logo.png`,
+                "image": `${siteUrl}/assets/hero-art.png`,
                 "provider": {
-                  "@id": "https://setuwellness.com/#purva"
+                  "@id": `${siteUrl}/#purva`
                 },
                 "areaServed": {
                   "@type": "Country",
@@ -96,11 +96,11 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "Person",
-                "@id": "https://setuwellness.com/#purva",
+                "@id": `${siteUrl}/#purva`,
                 "name": "Purva Sreekaanth",
                 "jobTitle": "Psychologist",
-                "url": "https://setuwellness.com/about",
-                "image": "https://setuwellness.com/assets/about-portrait-purva.jpg",
+                "url": `${siteUrl}/about`,
+                "image": `${siteUrl}/assets/about-portrait-purva.jpg`,
                 "knowsAbout": ["CBT", "ACT", "Indian Diaspora Mental Health", "Cultural Wellness"]
               },
               {
@@ -133,19 +133,19 @@ export default function RootLayout({
                     "@type": "ListItem",
                     "position": 1,
                     "name": "Home",
-                    "item": "https://setuwellness.com"
+                    "item": siteUrl
                   },
                   {
                     "@type": "ListItem",
                     "position": 2,
                     "name": "About",
-                    "item": "https://setuwellness.com/about"
+                    "item": `${siteUrl}/about`
                   },
                   {
                     "@type": "ListItem",
                     "position": 3,
                     "name": "Blog",
-                    "item": "https://setuwellness.com/blog"
+                    "item": `${siteUrl}/blog`
                   }
                 ]
               }
@@ -155,9 +155,6 @@ export default function RootLayout({
         <ScrollTracker />
         <Navbar />
         {children}
-        <Script id="cal-init" strategy="afterInteractive">
-          {`(function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");`}
-        </Script>
       </body>
     </html>
   );

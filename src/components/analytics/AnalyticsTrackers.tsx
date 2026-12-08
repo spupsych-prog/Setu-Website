@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   trackScrollDepth,
   trackSectionView,
-  trackBookingAbandoned,
   trackBlogPostCompleted,
 } from "@/lib/analytics";
 
@@ -89,69 +88,61 @@ export function TrackSection({ id, name, children, className = "", threshold = 0
   );
 }
 
-// ── Booking abandonment (exit-intent) tracker ─────────────────────────────────
-export function BookingAbandonmentTracker() {
-  const startTimeRef = useRef(Date.now());
-  const firedRef = useRef(false);
-
-  useEffect(() => {
-    const handleMouseLeave = (e: MouseEvent) => {
-      // Fire only when mouse moves above viewport (toward browser chrome / address bar)
-      if (e.clientY <= 0 && !firedRef.current) {
-        firedRef.current = true;
-        const dwellTimeMs = Date.now() - startTimeRef.current;
-        trackBookingAbandoned(dwellTimeMs);
-      }
-    };
-
-    document.addEventListener("mouseleave", handleMouseLeave);
-    return () => document.removeEventListener("mouseleave", handleMouseLeave);
-  }, []);
-
-  return null;
-}
-
-// ── Blog post read-completion tracker ─────────────────────────────────────────
-// Fires when the reader scrolls past 85% of the page AND has been on the page long enough
-// that the dwell time is at least 50% of the estimated reading time.
-function parseReadingTimeMs(readingTimeText: string): number {
-  const match = readingTimeText.match(/(\d+)/);
-  if (!match) return 60_000; // default 1 min
-  return parseInt(match[1], 10) * 60_000;
-}
-
+// Count time only while the article body is on screen in a visible tab.
 export function BlogReadCompletionTracker({
   postTitle,
   readingTime,
+  children,
 }: {
   postTitle: string;
   readingTime: string;
+  children: React.ReactNode;
 }) {
-  const firedRef = useRef(false);
-  const startTimeRef = useRef(Date.now());
-  const estimatedMs = parseReadingTimeMs(readingTime);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (firedRef.current) return;
+    const body = bodyRef.current;
+    if (!body) return;
+    const minutes = Number.parseInt(readingTime, 10) || 1;
+    const minimumTime = minutes * 30_000;
+    let elapsed = 0;
+    let visibleSince: number | undefined;
+    let reachedDepth = false;
+    let completed = false;
+    let timer: number | undefined;
 
-      const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) return;
+    function update() {
+      window.clearTimeout(timer);
+      if (!body || completed) return;
+      const now = performance.now();
+      if (visibleSince !== undefined) elapsed += now - visibleSince;
+      visibleSince = undefined;
 
-      const scrollPct = (scrollY / docHeight) * 100;
-      const dwellMs = Date.now() - startTimeRef.current;
+      const rect = body.getBoundingClientRect();
+      if (document.hidden || rect.height <= 0 || rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      visibleSince = now;
+      if (window.innerHeight - rect.top >= rect.height * 0.85) reachedDepth = true;
+      if (!reachedDepth) return;
 
-      // Considered "completed" if scrolled past 85% AND spent at least half the expected reading time
-      if (scrollPct >= 85 && dwellMs >= estimatedMs * 0.5) {
-        firedRef.current = true;
+      if (elapsed >= minimumTime) {
+        completed = true;
         trackBlogPostCompleted(postTitle);
+      } else {
+        timer = window.setTimeout(update, minimumTime - elapsed);
       }
+    }
+
+    update();
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
+  }, [postTitle, readingTime]);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [postTitle, estimatedMs]);
-
-  return null;
+  return <div ref={bodyRef}>{children}</div>;
 }

@@ -37,14 +37,6 @@ export const trackFAQExpand = (question: string) => {
   trackInteraction("faq_expand", { question });
 };
 
-// ── Service card hover ────────────────────────────────────
-export const trackCardHover = (cardName: string, location: string) => {
-  trackInteraction("card_hover", {
-    card_name: cardName,
-    location,
-  });
-};
-
 // ── Footer + email links ──────────────────────────────────
 export const trackFooterLink = (linkName: string) => {
   trackInteraction("footer_link_click", { link_name: linkName });
@@ -55,13 +47,9 @@ export const trackEmailClick = (location: string) => {
 };
 
 // ── Booking events ────────────────────────────────────────
-export const trackBookingConfirmed = () => {
-  trackInteraction("booking_confirmed", { value: 1 });
-};
-
-export const trackBookingAbandoned = (dwellTimeMs: number) => {
-  trackInteraction("booking_abandoned", { dwell_time_ms: dwellTimeMs });
-};
+export function trackBooking(event: "booking_ready" | "booking_load_failed" | "booking_submitted") {
+  trackInteraction(event, {});
+}
 
 // ── Blog reading completion ───────────────────────────────
 export const trackBlogPostCompleted = (postTitle: string) => {

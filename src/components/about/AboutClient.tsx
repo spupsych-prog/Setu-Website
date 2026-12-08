@@ -120,7 +120,7 @@ export default function AboutClient() {
               <Link href="/book" className="block hover:text-brand-blush transition-colors" onClick={() => trackFooterLink("Book a Session")}>
                 Book a Session
               </Link>
-              <Link href="#privacy" className="block hover:text-brand-blush transition-colors mt-4 text-xs opacity-60" onClick={() => trackFooterLink("Privacy Policy")}>
+              <Link href="/privacy" className="block hover:text-brand-blush transition-colors mt-4 text-xs opacity-60" onClick={() => trackFooterLink("Privacy Policy")}>
                 Privacy Policy
               </Link>
             </div>

@@ -23,7 +23,6 @@ export default function BlogPostClient({ post }: { post: BlogPost }) {
 
   return (
     <div className="min-h-screen bg-brand-linen">
-      <BlogReadCompletionTracker postTitle={post.title} readingTime={post.readingTime} />
       <main className="pt-28 pb-24 px-6">
         <article className="mx-auto max-w-3xl">
           {/* Back link */}
@@ -68,17 +67,19 @@ export default function BlogPostClient({ post }: { post: BlogPost }) {
 
           {/* Prose content */}
           <TrackSection name={`Blog Post Context: ${post.title}`}>
-            <div
-              className="prose prose-lg max-w-none
-                prose-headings:font-serif prose-headings:text-brand-earth
-                prose-p:text-brand-fog prose-p:leading-[1.85]
-                prose-a:text-brand-sage prose-a:underline-offset-4 hover:prose-a:text-brand-warm
-                prose-strong:text-brand-earth
-                prose-li:text-brand-fog
-                prose-blockquote:border-brand-warm/30 prose-blockquote:text-brand-fog/80 prose-blockquote:italic
-                prose-img:rounded-xl prose-img:shadow-md"
-              dangerouslySetInnerHTML={{ __html: htmlContent }}
-            />
+            <BlogReadCompletionTracker postTitle={post.title} readingTime={post.readingTime}>
+              <div
+                className="prose prose-lg max-w-none
+                  prose-headings:font-serif prose-headings:text-brand-earth
+                  prose-p:text-brand-fog prose-p:leading-[1.85]
+                  prose-a:text-brand-sage prose-a:underline-offset-4 hover:prose-a:text-brand-warm
+                  prose-strong:text-brand-earth
+                  prose-li:text-brand-fog
+                  prose-blockquote:border-brand-warm/30 prose-blockquote:text-brand-fog/80 prose-blockquote:italic
+                  prose-img:rounded-xl prose-img:shadow-md"
+                dangerouslySetInnerHTML={{ __html: htmlContent }}
+              />
+            </BlogReadCompletionTracker>
           </TrackSection>
 
           {/* Author */}

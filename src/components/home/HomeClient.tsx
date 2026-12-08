@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { trackCTA, trackFAQExpand, trackCardHover, trackFooterLink, trackEmailClick } from "@/lib/analytics";
+import { trackCTA, trackFAQExpand, trackFooterLink, trackEmailClick } from "@/lib/analytics";
 import { TrackSection } from "@/components/analytics/AnalyticsTrackers";
 
 function FaqItem({ q, a }: { q: string; a: string }) {
@@ -42,7 +42,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 interface Testimonial {
   author: string;
-  location: string;
+  location?: string;
   text: string;
 }
 
@@ -209,7 +209,6 @@ export default function HomeClient({ testimonials = [] }: { testimonials?: Testi
               <div
                 key={i}
                 className="group rounded-2xl bg-white overflow-hidden shadow-sm border border-brand-sand transition-shadow hover:shadow-md"
-                onMouseEnter={() => { const t = setTimeout(() => trackCardHover(service.title, "Home Services"), 1500); return () => clearTimeout(t); }}
               >
                 <div className="relative aspect-[3/2] overflow-hidden">
                   <Image
@@ -262,7 +261,9 @@ export default function HomeClient({ testimonials = [] }: { testimonials?: Testi
                   </p>
                   <div className="pt-4 border-t border-brand-sand/30">
                     <p className="text-xs font-serif text-brand-earth font-medium">Anonymous</p>
-                    <p className="text-[10px] text-brand-sage uppercase tracking-widest mt-0.5">{t.location}</p>
+                    {t.location?.trim() && t.location.trim() !== "[Location]" && (
+                      <p className="text-[10px] text-brand-sage uppercase tracking-widest mt-0.5">{t.location}</p>
+                    )}
                   </div>
                 </div>
               ))}
@@ -377,7 +378,7 @@ export default function HomeClient({ testimonials = [] }: { testimonials?: Testi
               >
                 Book a Session
               </Link>
-              <Link href="#privacy" className="block hover:text-brand-blush transition-colors mt-4 text-xs opacity-60" onClick={() => trackFooterLink("Privacy Policy")}>
+              <Link href="/privacy" className="block hover:text-brand-blush transition-colors mt-4 text-xs opacity-60" onClick={() => trackFooterLink("Privacy Policy")}>
                 Privacy Policy
               </Link>
             </div>
